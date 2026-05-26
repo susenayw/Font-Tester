@@ -202,7 +202,6 @@ window.addEventListener('click', () => {
 });
 
 // SUBMENU TRIGGER SELECTION HOOKS
-document.getElementById('menu-new').addEventListener('click', () => { testerInput.innerHTML = ''; });
 document.getElementById('menu-clear').addEventListener('click', () => { testerInput.innerHTML = ''; });
 document.getElementById('menu-exit').addEventListener('click', () => ipcRenderer.send('window-close'));
 document.getElementById('menu-undo').addEventListener('click', () => executeCmd('undo'));
@@ -226,7 +225,7 @@ document.getElementById('menu-zoom-reset').addEventListener('click', () => {
     testerInput.style.transform = 'none';
 });
 
-// 6. TRIGGER ACTION FOR BROWSE BUTTON
-btnAddFonts.addEventListener('click', () => {
-    ipcRenderer.send('open-font-picker');
-});
+// 6. TRIGGER ACTION FOR BROWSE BUTTON & FILE MENU ADD OPTION
+const openFontDialog = () => { ipcRenderer.send('open-font-picker'); };
+btnAddFonts.addEventListener('click', openFontDialog);
+document.getElementById('menu-add-fonts').addEventListener('click', openFontDialog);

@@ -1,2 +1,17 @@
+# Dependencies
 node_modules/
-Font Upload/
+package-lock.json
+
+# Production Builds
+dist/
+
+# Operating System Files
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Log files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

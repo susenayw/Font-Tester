@@ -1,15 +1,34 @@
 {
   "name": "font-tester",
   "version": "1.0.0",
-  "description": "An Electron app to preview local TTF fonts dynamically.",
+  "description": "A portable Electron app to preview local font files dynamically.",
   "main": "main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dist": "electron-builder --windows"
   },
   "dependencies": {
     "chokidar": "^3.6.0"
   },
   "devDependencies": {
-    "electron": "^30.0.0"
+    "electron": "^30.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.fonttester.app",
+    "productName": "Font Tester",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "index.html",
+      "renderer.js",
+      "package.json"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "Font-Tester-Icon.png"
+    }
   }
 }

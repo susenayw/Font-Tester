@@ -4,20 +4,29 @@ const fs = require('fs');
 const chokidar = require('chokidar');
 
 let mainWindow;
-const watchFolder = path.join(__dirname, 'Font Upload');
 
-const SUPPORTED_EXTENSIONS = ['.ttf', '.otf', '.woff', '.woff2', '.eot'];
+// PORTABLE RESOLUTION: Resolves directly next to the running executable when built
+const watchFolder = app.isPackaged 
+    ? path.join(process.resourcesPath, 'Font Upload')
+    : path.join(__dirname, 'Font Upload');
 
-if (!fs.existsSync(watchFolder)) {
-    fs.mkdirSync(watchFolder);
+// Bulletproof check: Ensure a clean writable folder exists on startup
+if (fs.existsSync(watchFolder)) {
+    const stat = fs.statSync(watchFolder);
+    if (!stat.isDirectory()) {
+        fs.unlinkSync(watchFolder);
+        fs.mkdirSync(watchFolder, { recursive: true });
+    }
+} else {
+    fs.mkdirSync(watchFolder, { recursive: true });
 }
 
 function createWindow() {
     mainWindow = new BrowserWindow({
         width: 1050,
         height: 750,
-        minWidth: 600,   // <-- Prevents shrinking past this width boundary
-        minHeight: 450,  // <-- Prevents shrinking past this height boundary
+        minWidth: 600,   
+        minHeight: 450,  
         frame: false, 
         webPreferences: {
             nodeIntegration: true,
@@ -28,7 +37,6 @@ function createWindow() {
     mainWindow.loadFile('index.html');
 }
 
-// Deep scanner that recursively reads directories for dropdown rendering
 function getFilesRecursively(dir, allFiles = []) {
     const files = fs.readdirSync(dir);
 
@@ -38,7 +46,7 @@ function getFilesRecursively(dir, allFiles = []) {
             getFilesRecursively(fullPath, allFiles);
         } else {
             const ext = path.extname(file).toLowerCase();
-            if (SUPPORTED_EXTENSIONS.includes(ext)) {
+            if (['.ttf', '.otf', '.woff', '.woff2', '.eot'].includes(ext)) {
                 const relativePath = path.relative(watchFolder, fullPath);
                 const displayName = relativePath.slice(0, -ext.length);
 
@@ -79,7 +87,7 @@ function copyFolderRecursive(srcFolder, destFolder) {
             copyFolderRecursive(srcPath, destPath);
         } else {
             const ext = path.extname(item).toLowerCase();
-            if (SUPPORTED_EXTENSIONS.includes(ext)) {
+            if (['.ttf', '.otf', '.woff', '.woff2', '.eot'].includes(ext)) {
                 try {
                     fs.copyFileSync(srcPath, destPath);
                 } catch (err) {
@@ -132,7 +140,6 @@ ipcMain.on('open-font-picker', async (event) => {
     }
 });
 
-// Window Control Protocols
 ipcMain.on('window-minimize', () => { mainWindow.minimize(); });
 ipcMain.on('window-maximize', () => {
     if (mainWindow.isMaximized()) mainWindow.unmaximize();
