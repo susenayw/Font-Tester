@@ -1,0 +1,15 @@
+{
+  "name": "font-tester",
+  "version": "1.0.0",
+  "description": "An Electron app to preview local TTF fonts dynamically.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "chokidar": "^3.6.0"
+  },
+  "devDependencies": {
+    "electron": "^30.0.0"
+  }
+}
