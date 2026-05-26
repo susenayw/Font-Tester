@@ -14,8 +14,10 @@ if (!fs.existsSync(watchFolder)) {
 
 function createWindow() {
     mainWindow = new BrowserWindow({
-        width: 1100,
+        width: 1050,
         height: 750,
+        minWidth: 600,   // <-- Prevents shrinking past this width boundary
+        minHeight: 450,  // <-- Prevents shrinking past this height boundary
         frame: false, 
         webPreferences: {
             nodeIntegration: true,
@@ -63,7 +65,6 @@ function scanFonts() {
     }
 }
 
-// HELPER: Recursively copy selected folder contents to "Font Upload"
 function copyFolderRecursive(srcFolder, destFolder) {
     if (!fs.existsSync(destFolder)) {
         fs.mkdirSync(destFolder, { recursive: true });
@@ -102,11 +103,10 @@ app.whenReady().then(() => {
     });
 });
 
-// UPDATED IPC CONTROLLER: Supports files AND directories simultaneously
 ipcMain.on('open-font-picker', async (event) => {
     const result = await dialog.showOpenDialog(mainWindow, {
         title: 'Select Font Files or Folders',
-        properties: ['openFile', 'openDirectory', 'multiSelections'], // <-- Added openDirectory here
+        properties: ['openFile', 'openDirectory', 'multiSelections'],
         filters: [
             { name: 'Font Files', extensions: ['ttf', 'otf', 'woff', 'woff2', 'eot'] }
         ]
@@ -118,11 +118,9 @@ ipcMain.on('open-font-picker', async (event) => {
             const isDirectory = fs.statSync(targetPath).isDirectory();
 
             if (isDirectory) {
-                // If it's a folder, replicate it inside "Font Upload"
                 const destinationDir = path.join(watchFolder, baseName);
                 copyFolderRecursive(targetPath, destinationDir);
             } else {
-                // If it's a standalone file, copy it directly to the root of "Font Upload"
                 const destinationPath = path.join(watchFolder, baseName);
                 try {
                     fs.copyFileSync(targetPath, destinationPath);

@@ -144,13 +144,15 @@
             margin: 4px 0;
         }
 
+        /* UPDATED: Bold Minimalist Title Bar Center Styling */
         .titlebar-center {
             position: absolute;
             left: 50%;
             transform: translateX(-50%);
-            font-size: 14px;
-            font-weight: 600;
-            color: #1f2937;
+            font-size: 15px;         /* Boosted slightly for better structural harmony */
+            font-weight: 700;        /* Bold weight to make it pop correctly */
+            color: #000000;          /* Deep primary black for maximum visibility */
+            letter-spacing: 0.3px;
             pointer-events: none;
         }
 
@@ -184,31 +186,41 @@
             color: #ffffff;
         }
 
-        /* Editing Toolbar Control Grid */
-        .toolbar {
+        /* Multi-tiered Split Toolbar Framework */
+        .toolbar-top, .toolbar-bottom {
             display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
             align-items: center;
             background: var(--panel-bg);
-            padding: 12px 20px;
-            border-bottom: 1px solid var(--border-color);
+            padding: 10px 20px;
             flex-shrink: 0;
+            box-sizing: border-box;
+            gap: 12px;
+        }
+
+        .toolbar-top {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .toolbar-bottom {
+            border-bottom: 1px solid var(--border-color);
+            background: #f9fafb;
+            flex-wrap: wrap; 
         }
 
         .toolbar-group {
             display: flex;
             align-items: center;
-            gap: 5px;
-            border-right: 1px solid var(--border-color);
-            padding-right: 10px;
+            gap: 8px;
         }
 
-        .toolbar-group:last-child {
-            border-right: none;
+        .toolbar-divider {
+            height: 20px;
+            width: 1px;
+            background-color: var(--border-color);
+            margin: 0 4px;
         }
 
-        /* Add Fonts Button Specific Layout styles */
+        /* Add Fonts Button Layout styles */
         .btn-browse {
             display: flex;
             align-items: center;
@@ -217,6 +229,7 @@
             border: 1px solid #d1d5db;
             color: #374151;
             font-weight: 500;
+            white-space: nowrap;
         }
         
         .btn-browse:hover {
@@ -254,8 +267,10 @@
         select {
             min-width: 120px;
         }
+        
         #font-select {
-            min-width: 250px;
+            flex-grow: 1;
+            min-width: 150px;
         }
 
         /* Layout Workspace Panels */
@@ -273,7 +288,7 @@
             border-radius: 8px;
             padding: 30px;
             overflow-y: auto;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
         }
 
         #tester-input {
@@ -353,17 +368,17 @@
         </div>
     </div>
 
-    <div class="toolbar">
-        <div class="toolbar-group">
-            <button id="btn-add-fonts" class="btn-browse" title="Add font files or folders">
-                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M2 4a2 2 0 012-2h4l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V4z" />
-                </svg>
-                Add Fonts
-            </button>
-            <select id="font-select"></select>
-        </div>
+    <div class="toolbar-top">
+        <button id="btn-add-fonts" class="btn-browse" title="Add font files or folders">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M2 4a2 2 0 012-2h4l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V4z" />
+            </svg>
+            Add Fonts
+        </button>
+        <select id="font-select"></select>
+    </div>
 
+    <div class="toolbar-bottom">
         <div class="toolbar-group">
             <select id="format-block" title="Text Style">
                 <option value="p">Normal Text</option>
@@ -383,12 +398,16 @@
             </select>
         </div>
 
+        <div class="toolbar-divider"></div>
+
         <div class="toolbar-group">
             <button id="btn-bold" title="Bold">B</button>
             <button id="btn-italic" title="Italic">I</button>
             <button id="btn-underline" title="Underline">U</button>
             <button id="btn-strike" title="Strikethrough">S</button>
         </div>
+
+        <div class="toolbar-divider"></div>
 
         <div class="toolbar-group">
             <select id="list-select" title="Lists">
