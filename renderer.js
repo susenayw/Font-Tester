@@ -7,11 +7,18 @@ const formatBlock = document.getElementById('format-block');
 const fontSizeSelect = document.getElementById('font-size');
 const listSelect = document.getElementById('list-select');
 
-// Buttons needing active state indicators
+// Formatting Toolbar Reference States
 const btnBold = document.getElementById('btn-bold');
 const btnItalic = document.getElementById('btn-italic');
 const btnUnderline = document.getElementById('btn-underline');
 const btnStrike = document.getElementById('btn-strike');
+
+// Windows Menu Layout Selectors
+const menuDotsToggle = document.getElementById('menu-dots-toggle');
+const appMenuBar = document.getElementById('app-menu-bar');
+const menuContainers = document.querySelectorAll('.menu-container');
+
+let isMenuBarActive = false;
 
 function getFontFormatHint(ext) {
     switch (ext) {
@@ -24,7 +31,7 @@ function getFontFormatHint(ext) {
     }
 }
 
-// 1. FONT FILE SCANNER & NESTED FOLDER GROUPS
+// 1. NESTED DIRECTORY FONT HANDLING
 ipcRenderer.on('fonts-updated', (event, fontList) => {
     const currentSelection = fontSelect.value;
 
@@ -32,7 +39,7 @@ ipcRenderer.on('fonts-updated', (event, fontList) => {
     dynamicFontsStyle.innerHTML = '';
 
     if (fontList.length === 0) {
-        fontSelect.innerHTML = '<option value="">-- No fonts detected in workspace --</option>';
+        fontSelect.innerHTML = '<option value="">-- No fonts detected in folder --</option>';
         updatePreviewStyle();
         return;
     }
@@ -92,7 +99,6 @@ ipcRenderer.on('fonts-updated', (event, fontList) => {
     updatePreviewStyle();
 });
 
-// Update canvas styling profile globally
 fontSelect.addEventListener('change', updatePreviewStyle);
 fontSizeSelect.addEventListener('change', updatePreviewStyle);
 
@@ -104,14 +110,13 @@ function updatePreviewStyle() {
     testerInput.style.fontSize = selectedSize;
 }
 
-// 2. TEXT EDITOR & CONTEXT CONTROLLER
+// 2. LAYOUT EDITOR LOGIC ACTIONS
 function executeCmd(command, value = null) {
     document.execCommand(command, false, value);
     testerInput.focus();
-    checkButtonStates(); // Force check instantly after a click
+    checkButtonStates();
 }
 
-// Format Actions
 btnBold.addEventListener('click', () => executeCmd('bold'));
 btnItalic.addEventListener('click', () => executeCmd('italic'));
 btnUnderline.addEventListener('click', () => executeCmd('underline'));
@@ -121,26 +126,20 @@ formatBlock.addEventListener('change', (e) => {
     executeCmd('formatBlock', e.target.value);
 });
 
-// Combined List Actions
 listSelect.addEventListener('change', (e) => {
     const val = e.target.value;
-    if (val === 'unordered') {
-        executeCmd('insertUnorderedList');
-    } else if (val === 'ordered') {
-        executeCmd('insertOrderedList');
-    }
-    listSelect.value = ""; // Reset menu indicator view index boundary
+    if (val === 'unordered') executeCmd('insertUnorderedList');
+    if (val === 'ordered') executeCmd('insertOrderedList');
+    listSelect.value = ""; 
 });
 
-// 3. SELECTION STATE TRACKER (Indicator Controller)
+// 3. CURSOR SELECTION HIGHLIGHT MONITORS
 function checkButtonStates() {
-    // Check states using standard browser engine commands
     toggleButtonState(btnBold, document.queryCommandState('bold'));
     toggleButtonState(btnItalic, document.queryCommandState('italic'));
     toggleButtonState(btnUnderline, document.queryCommandState('underline'));
     toggleButtonState(btnStrike, document.queryCommandState('strikeThrough'));
 
-    // Synchronize Heading drop-down indicator status
     if (document.activeElement === testerInput) {
         const parentTagName = document.getSelection().anchorNode?.parentElement?.tagName.toLowerCase();
         if (['h1', 'h2', 'h3', 'p'].includes(parentTagName)) {
@@ -150,16 +149,87 @@ function checkButtonStates() {
 }
 
 function toggleButtonState(element, isActive) {
-    if (isActive) {
-        element.classList.add('active');
-    } else {
-        element.classList.remove('active');
-    }
+    if (isActive) element.classList.add('active');
+    else element.classList.remove('active');
 }
 
-// Fire state checkers when clicking or typing inside the window canvas
 document.addEventListener('selectionchange', () => {
-    if (document.activeElement === testerInput) {
-        checkButtonStates();
+    if (document.activeElement === testerInput) checkButtonStates();
+});
+
+// 4. FRAMECORE IPC CONTROLS
+document.getElementById('win-min').addEventListener('click', () => ipcRenderer.send('window-minimize'));
+document.getElementById('win-max').addEventListener('click', () => ipcRenderer.send('window-maximize'));
+document.getElementById('win-close').addEventListener('click', () => ipcRenderer.send('window-close'));
+
+
+// 5. TRUE WINDOWS-STYLE MENU BAR LOGIC
+menuDotsToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const showing = appMenuBar.classList.toggle('show');
+    menuDotsToggle.classList.toggle('active', showing);
+    if (!showing) resetMenuDropdowns();
+});
+
+// Setup click and hover listeners across File, Edit, View headers
+menuContainers.forEach(container => {
+    const trigger = container.querySelector('.menu-trigger-item');
+    
+    // Toggle menu dropdown open on head click
+    trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (container.classList.contains('active')) {
+            container.classList.remove('active');
+            isMenuBarActive = false;
+        } else {
+            resetMenuDropdowns();
+            container.classList.add('active');
+            isMenuBarActive = true;
+        }
+    });
+
+    // Windows behavior: if a menu is already open, hovering over another header instantly shifts focus
+    trigger.addEventListener('mouseenter', () => {
+        if (isMenuBarActive) {
+            resetMenuDropdowns();
+            container.classList.add('active');
+        }
+    });
+});
+
+function resetMenuDropdowns() {
+    menuContainers.forEach(c => c.classList.remove('active'));
+}
+
+// Close submenus on global backdrop window selection clicks
+window.addEventListener('click', () => {
+    resetMenuDropdowns();
+    isMenuBarActive = false;
+});
+
+
+// 6. SUBMENU TRIGGER SELECTION HOOKS
+document.getElementById('menu-new').addEventListener('click', () => { testerInput.innerHTML = ''; });
+document.getElementById('menu-clear').addEventListener('click', () => { testerInput.innerHTML = ''; });
+document.getElementById('menu-exit').addEventListener('click', () => ipcRenderer.send('window-close'));
+document.getElementById('menu-undo').addEventListener('click', () => executeCmd('undo'));
+document.getElementById('menu-redo').addEventListener('click', () => executeCmd('redo'));
+
+// View Adjustments (App Content Zooming Scale Mechanics)
+let currentZoom = 1;
+document.getElementById('menu-zoom-in').addEventListener('click', () => {
+    currentZoom += 0.1;
+    testerInput.style.transform = `scale(${currentZoom})`;
+    testerInput.style.transformOrigin = 'top left';
+});
+document.getElementById('menu-zoom-out').addEventListener('click', () => {
+    if (currentZoom > 0.5) {
+        currentZoom -= 0.1;
+        testerInput.style.transform = `scale(${currentZoom})`;
+        testerInput.style.transformOrigin = 'top left';
     }
+});
+document.getElementById('menu-zoom-reset').addEventListener('click', () => {
+    currentZoom = 1;
+    testerInput.style.transform = 'none';
 });

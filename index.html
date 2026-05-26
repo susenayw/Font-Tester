@@ -17,26 +17,185 @@
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             margin: 0;
-            padding: 20px;
+            padding: 0;
             background-color: var(--bg-color);
             color: var(--text-color);
             display: flex;
             flex-direction: column;
             height: 100vh;
             box-sizing: border-box;
+            overflow: hidden;
         }
 
-        /* Toolbar Styles */
+        /* Clean White Window Titlebar */
+        .titlebar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #ffffff;
+            color: #4b5563;
+            height: 44px;
+            padding: 0;
+            user-select: none;
+            -webkit-app-region: drag;
+            flex-shrink: 0;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .titlebar-left {
+            display: flex;
+            align-items: center;
+            padding-left: 12px;
+            -webkit-app-region: no-drag;
+            gap: 4px;
+            z-index: 1000;
+        }
+
+        .menu-dots-btn {
+            background: transparent;
+            border: none;
+            color: #1f2937;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s;
+        }
+
+        .menu-dots-btn:hover, .menu-dots-btn.active {
+            background: #f3f4f6;
+        }
+
+        /* Windows-style Native Menu Bar Container */
+        .menu-bar {
+            display: none; /* Controlled via JS toggle */
+            align-items: center;
+            background: #ffffff;
+            gap: 2px;
+        }
+
+        .menu-bar.show {
+            display: flex;
+        }
+
+        .menu-container {
+            position: relative;
+        }
+
+        /* Individual Top Menu Headers */
+        .menu-trigger-item {
+            padding: 4px 10px;
+            font-size: 13px;
+            color: #1f2937;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .menu-trigger-item:hover, .menu-container.active .menu-trigger-item {
+            background: #e5e7eb;
+        }
+
+        /* Cascading Dropdown List Panels */
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 26px;
+            left: 0;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            min-width: 160px;
+            padding: 4px 0;
+            z-index: 2000;
+        }
+
+        .menu-container.active .dropdown-menu {
+            display: block;
+        }
+
+        .menu-item {
+            padding: 8px 16px;
+            font-size: 13px;
+            color: #374151;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            transition: background 0.15s;
+        }
+
+        .menu-item:hover {
+            background: #f3f4f6;
+            color: #000000;
+        }
+
+        .menu-shortcut {
+            color: #9ca3af;
+            font-size: 11px;
+            padding-left: 20px;
+        }
+
+        .menu-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 4px 0;
+        }
+
+        .titlebar-center {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            font-weight: 600;
+            color: #1f2937;
+            pointer-events: none;
+        }
+
+        .titlebar-controls {
+            display: flex;
+            height: 100%;
+            -webkit-app-region: no-drag;
+        }
+
+        .control-btn {
+            background: transparent;
+            border: none;
+            color: #4b5563;
+            width: 46px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border-radius: 0;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .control-btn:hover {
+            background: #f3f4f6;
+            color: #000000;
+        }
+
+        .control-btn.close-btn:hover {
+            background: #e81123;
+            color: #ffffff;
+        }
+
+        /* Editing Toolbar Control Grid */
         .toolbar {
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
             align-items: center;
             background: var(--panel-bg);
-            padding: 12px;
-            border-radius: 8px 8px 0 0;
-            border: 1px solid var(--border-color);
-            border-bottom: none;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
         }
 
         .toolbar-group {
@@ -66,7 +225,6 @@
             border-color: #9ca3af;
         }
 
-        /* Visual State Indicators */
         button.active {
             background: var(--active-bg);
             color: var(--accent-color);
@@ -78,35 +236,42 @@
             min-width: 120px;
         }
         #font-select {
-            min-width: 220px;
+            min-width: 250px;
         }
 
-        /* Editor Workspace */
+        /* Layout Workspace Panels */
+        .editor-wrapper {
+            flex-grow: 1;
+            padding: 20px;
+            overflow: hidden;
+            display: flex;
+        }
+
         #editor-container {
             flex-grow: 1;
             background: var(--panel-bg);
             border: 1px solid var(--border-color);
-            border-radius: 0 0 8px 8px;
+            border-radius: 8px;
             padding: 30px;
             overflow-y: auto;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
         }
 
         #tester-input {
             width: 100%;
             height: 100%;
-            min-height: 300px;
+            min-height: 100%;
             outline: none;
             line-height: 1.5;
+            box-sizing: border-box;
         }
 
         #tester-input:empty::before {
-            content: "Type your sample text here...";
+            content: "Type your sample text here to test your fonts...";
             color: #9ca3af;
             font-style: italic;
         }
 
-        /* Typography Defaults */
         #tester-input h1 { font-size: 2em; margin: 0.5em 0; }
         #tester-input h2 { font-size: 1.5em; margin: 0.5em 0; }
         #tester-input h3 { font-size: 1.17em; margin: 0.5em 0; }
@@ -115,11 +280,66 @@
 </head>
 <body>
 
+    <div class="titlebar">
+        <div class="titlebar-left">
+            <button class="menu-dots-btn" id="menu-dots-toggle">•••</button>
+            
+            <div class="menu-bar" id="app-menu-bar">
+                <div class="menu-container">
+                    <div class="menu-trigger-item">File</div>
+                    <div class="dropdown-menu">
+                        <div class="menu-item" id="menu-new">New Workspace <span class="menu-shortcut">Ctrl+N</span></div>
+                        <div class="menu-item" id="menu-open">Open Folder... <span class="menu-shortcut">Ctrl+O</span></div>
+                        <div class="menu-divider"></div>
+                        <div class="menu-item" id="menu-exit">Exit</div>
+                    </div>
+                </div>
+
+                <div class="menu-container">
+                    <div class="menu-trigger-item">Edit</div>
+                    <div class="dropdown-menu">
+                        <div class="menu-item" id="menu-undo">Undo <span class="menu-shortcut">Ctrl+Z</span></div>
+                        <div class="menu-item" id="menu-redo">Redo <span class="menu-shortcut">Ctrl+Y</span></div>
+                        <div class="menu-divider"></div>
+                        <div class="menu-item" id="menu-clear">Clear Canvas</div>
+                    </div>
+                </div>
+
+                <div class="menu-container">
+                    <div class="menu-trigger-item">View</div>
+                    <div class="dropdown-menu">
+                        <div class="menu-item" id="menu-zoom-in">Zoom In <span class="menu-shortcut">Ctrl++</span></div>
+                        <div class="menu-item" id="menu-zoom-out">Zoom Out <span class="menu-shortcut">Ctrl+-</span></div>
+                        <div class="menu-item" id="menu-zoom-reset">Reset Zoom</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="titlebar-center">Font Tester</div>
+
+        <div class="titlebar-controls">
+            <button class="control-btn" id="win-min" title="Minimize">
+                <svg width="10" height="1" viewBox="0 0 10 1">
+                    <rect width="10" height="1" fill="currentColor"/>
+                </svg>
+            </button>
+            <button class="control-btn" id="win-max" title="Maximize">
+                <svg width="10" height="10" viewBox="0 0 10 10">
+                    <path d="M0,0 H10 V10 H0 Z M1,1 V9 H9 V1 Z" fill="currentColor"/>
+                </svg>
+            </button>
+            <button class="control-btn close-btn" id="win-close" title="Close">
+                <svg width="10" height="10" viewBox="0 0 10 10">
+                    <path d="M0,0 L10,10 M10,0 L0,10" stroke="currentColor" stroke-width="1.2"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
     <div class="toolbar">
         <div class="toolbar-group">
-            <select id="font-select">
-                <option value="">-- Loading System Canvas --</option>
-            </select>
+            <select id="font-select"></select>
         </div>
 
         <div class="toolbar-group">
@@ -157,8 +377,10 @@
         </div>
     </div>
 
-    <div id="editor-container">
-        <div id="tester-input" contenteditable="true"></div>
+    <div class="editor-wrapper">
+        <div id="editor-container">
+            <div id="tester-input" contenteditable="true"></div>
+        </div>
     </div>
 
     <style id="dynamic-fonts"></style>
