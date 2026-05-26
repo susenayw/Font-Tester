@@ -71,9 +71,9 @@
             background: #f3f4f6;
         }
 
-        /* Windows-style Native Menu Bar Container */
+        /* Windows Menu Bar Styles */
         .menu-bar {
-            display: none; /* Controlled via JS toggle */
+            display: none;
             align-items: center;
             background: #ffffff;
             gap: 2px;
@@ -87,7 +87,6 @@
             position: relative;
         }
 
-        /* Individual Top Menu Headers */
         .menu-trigger-item {
             padding: 4px 10px;
             font-size: 13px;
@@ -100,7 +99,6 @@
             background: #e5e7eb;
         }
 
-        /* Cascading Dropdown List Panels */
         .dropdown-menu {
             display: none;
             position: absolute;
@@ -210,6 +208,27 @@
             border-right: none;
         }
 
+        /* Add Fonts Button Specific Layout styles */
+        .btn-browse {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            color: #374151;
+            font-weight: 500;
+        }
+        
+        .btn-browse:hover {
+            background: #f9fafb;
+            color: #000000;
+            border-color: #4b5563;
+        }
+
+        .btn-browse svg {
+            color: #4b5563;
+        }
+
         select, button {
             background: var(--panel-bg);
             border: 1px solid var(--border-color);
@@ -283,7 +302,6 @@
     <div class="titlebar">
         <div class="titlebar-left">
             <button class="menu-dots-btn" id="menu-dots-toggle">•••</button>
-            
             <div class="menu-bar" id="app-menu-bar">
                 <div class="menu-container">
                     <div class="menu-trigger-item">File</div>
@@ -294,7 +312,6 @@
                         <div class="menu-item" id="menu-exit">Exit</div>
                     </div>
                 </div>
-
                 <div class="menu-container">
                     <div class="menu-trigger-item">Edit</div>
                     <div class="dropdown-menu">
@@ -304,7 +321,6 @@
                         <div class="menu-item" id="menu-clear">Clear Canvas</div>
                     </div>
                 </div>
-
                 <div class="menu-container">
                     <div class="menu-trigger-item">View</div>
                     <div class="dropdown-menu">
@@ -339,6 +355,12 @@
 
     <div class="toolbar">
         <div class="toolbar-group">
+            <button id="btn-add-fonts" class="btn-browse" title="Add font files or folders">
+                <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M2 4a2 2 0 012-2h4l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H4a2 2 0 01-2-2V4z" />
+                </svg>
+                Add Fonts
+            </button>
             <select id="font-select"></select>
         </div>
 

@@ -7,13 +7,12 @@ const formatBlock = document.getElementById('format-block');
 const fontSizeSelect = document.getElementById('font-size');
 const listSelect = document.getElementById('list-select');
 
-// Formatting Toolbar Reference States
 const btnBold = document.getElementById('btn-bold');
 const btnItalic = document.getElementById('btn-italic');
 const btnUnderline = document.getElementById('btn-underline');
 const btnStrike = document.getElementById('btn-strike');
+const btnAddFonts = document.getElementById('btn-add-fonts');
 
-// Windows Menu Layout Selectors
 const menuDotsToggle = document.getElementById('menu-dots-toggle');
 const appMenuBar = document.getElementById('app-menu-bar');
 const menuContainers = document.querySelectorAll('.menu-container');
@@ -162,7 +161,6 @@ document.getElementById('win-min').addEventListener('click', () => ipcRenderer.s
 document.getElementById('win-max').addEventListener('click', () => ipcRenderer.send('window-maximize'));
 document.getElementById('win-close').addEventListener('click', () => ipcRenderer.send('window-close'));
 
-
 // 5. TRUE WINDOWS-STYLE MENU BAR LOGIC
 menuDotsToggle.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -171,11 +169,9 @@ menuDotsToggle.addEventListener('click', (e) => {
     if (!showing) resetMenuDropdowns();
 });
 
-// Setup click and hover listeners across File, Edit, View headers
 menuContainers.forEach(container => {
     const trigger = container.querySelector('.menu-trigger-item');
     
-    // Toggle menu dropdown open on head click
     trigger.addEventListener('click', (e) => {
         e.stopPropagation();
         if (container.classList.contains('active')) {
@@ -188,7 +184,6 @@ menuContainers.forEach(container => {
         }
     });
 
-    // Windows behavior: if a menu is already open, hovering over another header instantly shifts focus
     trigger.addEventListener('mouseenter', () => {
         if (isMenuBarActive) {
             resetMenuDropdowns();
@@ -201,21 +196,18 @@ function resetMenuDropdowns() {
     menuContainers.forEach(c => c.classList.remove('active'));
 }
 
-// Close submenus on global backdrop window selection clicks
 window.addEventListener('click', () => {
     resetMenuDropdowns();
     isMenuBarActive = false;
 });
 
-
-// 6. SUBMENU TRIGGER SELECTION HOOKS
+// SUBMENU TRIGGER SELECTION HOOKS
 document.getElementById('menu-new').addEventListener('click', () => { testerInput.innerHTML = ''; });
 document.getElementById('menu-clear').addEventListener('click', () => { testerInput.innerHTML = ''; });
 document.getElementById('menu-exit').addEventListener('click', () => ipcRenderer.send('window-close'));
 document.getElementById('menu-undo').addEventListener('click', () => executeCmd('undo'));
 document.getElementById('menu-redo').addEventListener('click', () => executeCmd('redo'));
 
-// View Adjustments (App Content Zooming Scale Mechanics)
 let currentZoom = 1;
 document.getElementById('menu-zoom-in').addEventListener('click', () => {
     currentZoom += 0.1;
@@ -232,4 +224,9 @@ document.getElementById('menu-zoom-out').addEventListener('click', () => {
 document.getElementById('menu-zoom-reset').addEventListener('click', () => {
     currentZoom = 1;
     testerInput.style.transform = 'none';
+});
+
+// 6. TRIGGER ACTION FOR BROWSE BUTTON
+btnAddFonts.addEventListener('click', () => {
+    ipcRenderer.send('open-font-picker');
 });
