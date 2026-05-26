@@ -4,14 +4,25 @@ const fs = require('fs');
 const chokidar = require('chokidar');
 
 let mainWindow;
-const watchFolder = path.join(__dirname, 'Font Upload');
+
+// PORTABLE RESOLUTION: Resolves directly next to the running executable when built
+const watchFolder = app.isPackaged 
+    ? path.join(process.resourcesPath, 'Font Upload')
+    : path.join(__dirname, 'Font Upload');
+
+// Bulletproof check: Ensure a clean writable folder exists on startup
+if (fs.existsSync(watchFolder)) {
+    const stat = fs.statSync(watchFolder);
+    if (!stat.isDirectory()) {
+        fs.unlinkSync(watchFolder);
+        fs.mkdirSync(watchFolder, { recursive: true });
+    }
+} else {
+    fs.mkdirSync(watchFolder, { recursive: true });
+}
 
 // Supported font extensions
 const SUPPORTED_EXTENSIONS = ['.ttf', '.otf', '.woff', '.woff2', '.eot'];
-
-if (!fs.existsSync(watchFolder)) {
-    fs.mkdirSync(watchFolder);
-}
 
 function createWindow() {
     mainWindow = new BrowserWindow({
